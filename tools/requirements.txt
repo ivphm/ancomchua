@@ -1,0 +1,3 @@
+# The art pipeline only. The game itself needs nothing installed.
+playwright>=1.44    # renders the SVG house to PNG, and takes preview shots
+pillow>=10.0        # quantises those PNGs down to a sane file size

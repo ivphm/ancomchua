@@ -1,0 +1,12 @@
+# art-pipeline scratch (regenerate with: python3 tools/house.py)
+tools/build/
+__pycache__/
+*.pyc
+
+# editors / OS
+.DS_Store
+.vscode/
+.idea/
+
+# node
+node_modules/
