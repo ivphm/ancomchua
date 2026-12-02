@@ -90,37 +90,89 @@ def dog(a, x, y, s=1.0, flip=False, wag=True):
     a.e(X(29), Y(-35), 1.7 * s, 1.7 * s, '#2A211A', .5, grad=False)     # eye
     a.p('M%.1f %.1f q%.1f %.1f %.1f %.1f q%.1f %.1f %.1f %.1f Z' % (X(35), Y(-23), 1 * s * f, 6 * s, 4 * s * f, 6 * s, 3 * s * f, -1 * s, 3.5 * s * f, -6 * s), '#E58C8C', .9)  # tongue
 
+def side_fig(a, gx, gy, cloth, hair, k=1.0, bow=0.0, legs='#3A332C', skin='#E9CDB0', bun=False, long=False, pack=None, strap=False):
+    """A person in profile, facing right, feet at (gx, gy). bow is the bend at the hip in degrees: the hips stay,
+    the back tips forward, the head and joined hands go with it. Limbs are drawn as ink-edged strokes so the anatomy stays simple."""
+    th = math.radians(bow)
+    hx, hy = gx, gy - 50 * k
+    def B(u, v):
+        return (hx + (u * math.cos(th) + v * math.sin(th)) * k, hy - (v * math.cos(th) - u * math.sin(th)) * k)
+    def seg(pts, c, w, ink=1.3):
+        d = 'M' + ' L'.join('%.1f %.1f' % p for p in pts)
+        a.l(d, INK, w * k + 2 * ink); a.l(d, c, w * k)
+    a.f('M%.1f %.1f a%.1f %.1f 0 1 0 %.1f 0 a%.1f %.1f 0 1 0 %.1f 0Z' % (gx - 20 * k, gy, 20 * k, 3.6 * k, 40 * k, 20 * k, 3.6 * k, -40 * k), '#2A1E14', .28)
+    # legs, the far one a little darker
+    seg([(hx - 2.4 * k, hy), (gx - 3.8 * k, gy - 4 * k)], dark(legs, .25), 9.5)
+    seg([(hx + 1.8 * k, hy), (gx + 2.6 * k, gy - 4 * k)], legs, 9.8)
+    for ox, c in ((-3.8, '#CFC6B4'), (2.6, '#EDE4CF')):
+        a.e(gx + (ox + 4.4) * k, gy - 1.8 * k, 7 * k, 3.1 * k, c, 1.2)
+    # long hair or a bun hangs/sits behind; draw hair before the back so the torso overlaps it
+    if long:
+        seg([B(-3.4, 47), B(-6.8, 36), B(-7.4, 20)], hair, 6.2, 1.1)
+    if pack:
+        seg([B(-10.6, 32), B(-10.6, 10)], pack, 11.5)
+        a.l('M%.1f %.1f L%.1f %.1f' % (*B(-10.6, 22), *B(-10.2, 22)), dark(pack, .45), 1.2, .8)
+    # torso
+    seg([B(0, 3), B(0, 31)], cloth, 16.5)
+    a.l('M%.1f %.1f L%.1f %.1f' % (*B(-3.4, 28), *B(-2.6, 8)), dark(cloth, .5), .9, .5)
+    if strap:
+        a.l('M%.1f %.1f L%.1f %.1f' % (*B(-1.6, 33), *B(2.4, 6)), dark('#6E8AA6', .55), 1.5, .9)
+    # neck + head
+    seg([B(0.6, 31), B(1.4, 38)], skin, 5.2, 1.0)
+    cx, cy = B(1.6, 46.6)
+    hxy = B(-2.4, 48.6)
+    a.e(hxy[0], hxy[1], 8.8 * k, 8.4 * k, hair, 1.2)
+    a.e(cx + 0.9 * k, cy, 7 * k, 7.9 * k, skin, 1.2, rot=None) if False else a.e(*B(3.0, 46.4), 7 * k, 7.7 * k, skin, 1.2)
+    nose = [B(9.2, 47.0), B(12.2, 44.8), B(9.0, 43.8)]
+    a.l('M%.1f %.1f L%.1f %.1f L%.1f %.1f' % (*nose[0], *nose[1], *nose[2]), INK, 1.0, .85)
+    ex, ey = B(6.2, 49.0)
+    a.e(ex, ey, 0.95 * k, 0.95 * k, '#2A211A', 0, grad=False, line='none')
+    a.l('M%.1f %.1f L%.1f %.1f' % (*B(5.0, 51.2), *B(8.0, 51.0)), INK, .8, .7)
+    a.l('M%.1f %.1f L%.1f %.1f' % (*B(7.4, 41.6), *B(9.4, 41.8)), '#8A4A3A', .9, .8)
+    a.e(*B(-0.2, 45.0), 1.3 * k, 1.9 * k, skin, .8)                              # ear
+    if bun: a.e(*B(-4.4, 58.0), 4.2 * k, 3.7 * k, hair, 1.1)
+    # arm: shoulder -> elbow -> hand. Joined hands in front when bowing, hanging when upright.
+    if bow > 8:
+        sh, el, hd = B(0, 31.5), B(4.2, 17), B(12.8, 22.5)
+    else:
+        sh, el, hd = B(0, 31.5), B(1.2, 17), B(2.4, 3.6)
+    seg([sh, el, hd], lite(cloth, .08), 6.6, 1.1)
+    a.e(hd[0], hd[1], 3.3 * k, 3.3 * k, skin, 1.1)
+
 def midnight():
     a = A('m', 640, 250, bg='#2A211A')
     a.r(0, 0, 640, 250, '#4A3A2F', 0, grad=True, line='none')
-    # wall + floor
-    a.p('M0 150 H640 V250 H0Z', '#7A5A42', 0, line='none')
-    a.f('M0 0 H640 V150 H0Z', '#6B3A30', .55)
-    # altar
-    a.r(190, 36, 260, 70, '#A85449', 1.6, 3); a.l('M200 52 q15 -8 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0', '#C9A55E', 1.4, .9)
-    a.r(190, 100, 260, 18, '#7A3A30', 1.4, 2)
-    for x, c in ((218, '#E6B85C'), (252, '#A8B79C'), (286, '#D08A5C'), (360, '#E6B85C'), (394, '#A8B79C'), (426, '#D08A5C')):
-        a.e(x, 76, 14, 11, c, 1.2)
-    a.e(322, 66, 18, 14, '#E2CB92', 1.2); a.e(322, 62, 7, 5, '#A6C4B0', 1)
-    for x in (206, 438):
-        a.r(x - 3, 44, 6, 32, '#E7D9B0', 1)
-        a.p('M%d 34 q5 -12 0 -22 q-5 10 0 22Z' % x, '#F5C04C', .9)
-        a.e(x, 30, 12, 12, '#F5C04C', 0, op=.14, grad=False)
-    for x in (300, 322, 344):
-        a.l('M%d 54 V28' % x, '#6B4A32', 1.6)
-        a.l('M%d 28 q6 -14 -2 -26' % x, '#D8CBB0', 1.8, .45)
-    # sparks
-    for x, y in ((40, 40), (86, 70), (570, 50), (606, 96), (130, 26), (520, 24)):
+    a.p('M0 156 H640 V250 H0Z', '#7A5A42', 0, line='none')
+    a.f('M0 0 H640 V156 H0Z', '#6B3A30', .55)
+    # the altar on the far wall, seen from the side of the room
+    ax = 478
+    a.r(ax, 40, 150, 70, '#A85449', 1.6, 3); a.l('M%d 56 q12 -8 24 0 t24 0 t24 0 t24 0 t24 0 t24 0' % (ax + 8), '#C9A55E', 1.4, .9)
+    a.r(ax, 104, 150, 20, '#7A3A30', 1.4, 2)
+    for x, c in ((ax + 22, '#E6B85C'), (ax + 48, '#A8B79C'), (ax + 100, '#D08A5C'), (ax + 128, '#E6B85C')):
+        a.e(x, 82, 12, 10, c, 1.2)
+    a.e(ax + 75, 70, 16, 13, '#E2CB92', 1.2); a.e(ax + 75, 66, 6, 4.6, '#A6C4B0', 1)
+    for x in (ax + 8, ax + 142):
+        a.r(x - 3, 48, 6, 30, '#E7D9B0', 1)
+        a.p('M%d 40 q5 -12 0 -22 q-5 10 0 22Z' % x, '#F5C04C', .9)
+        a.e(x, 36, 11, 11, '#F5C04C', 0, op=.14, grad=False)
+    for x in (ax + 62, ax + 75, ax + 88):
+        a.l('M%d 58 V32' % x, '#6B4A32', 1.6)
+        a.l('M%d 32 q6 -14 -2 -26' % x, '#D8CBB0', 1.8, .45)
+    for x, y in ((40, 40), (96, 72), (300, 30), (400, 70), (180, 22)):
         for i in range(8):
             t = i * math.pi / 4
             a.l('M%.1f %.1f l%.1f %.1f' % (x + math.cos(t) * 5, y + math.sin(t) * 5, math.cos(t) * 8, math.sin(t) * 8), '#F5C04C' if i % 2 else '#E2765A', 1.6, .8)
-    # the family, from behind, bowing
-    row = [(70, '#BF4530', '#1E1C16', 1.0, 1, True), (132, '#8C8470', '#B5B0A6', .94, 1, False), (198, '#5F7186', '#9A968E', .98, 1, False),
-           (446, '#86905C', '#1E1C16', 1.04, 1, False), (506, '#B8873F', '#241F1A', .98, 1, False), (566, '#E0C878', '#1E1C16', .98, 1, False)]
-    for x, c, h, sc, bow, bun in row:
-        back_fig(a, x, 128, c, h, sc * 1.42, bow=bow, bun=bun)
-    # you, at the back, upright, a step behind and to the side
-    back_fig(a, 330, 158, '#6E8AA6', '#241F1A', 1.28, bow=0, long=True, pack='#B8873F')
+    # the family bows toward the altar; each one a little differently
+    fam = [(150, 238, '#BF4530', '#1E1C16', 1.12, 52, dict(bun=True)),
+           (212, 232, '#8C8470', '#B5B0A6', 1.04, 62, {}),
+           (272, 240, '#5F7186', '#9A968E', 1.08, 58, {}),
+           (334, 234, '#86905C', '#1E1C16', 1.14, 50, {}),
+           (396, 240, '#B8873F', '#241F1A', 1.08, 56, {}),
+           (452, 242, '#E0C878', '#1E1C16', .74, 48, {})]
+    for x, y, c, h, k, bw, kw in sorted(fam, key=lambda f: f[1]):
+        side_fig(a, x, y, c, h, k, bow=bw, **kw)
+    # you: upright, a little apart, a backpack on, long hair, still standing
+    side_fig(a, 62, 244, '#6E8AA6', '#241F1A', 1.12, bow=0, long=True, pack='#B8873F', strap=True)
     return a.svg()
 
 def card_frame(a):
