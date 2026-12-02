@@ -153,6 +153,12 @@ body{display:flex;align-items:center;justify-content:center}
 #step{font-family:var(--font-mono);font-size:11px;opacity:.6}
 #replies[hidden],#stay[hidden],#corr[hidden],#wordless[hidden]{display:none}
 #replies{display:flex;flex-direction:column;gap:var(--s2)}
+/* everything below the speech card sits on one solid tray, so nothing floats over the busy map */
+#replies,#stay,#corr,#wordless{background:var(--ground);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+#stay{border-top:1px solid var(--line)!important}
+#stay button,#wordlessGo{background:var(--ground-raised)!important;opacity:1}
+#stayYes{background:#4A3F2C!important}
+#corr{border-left:3px solid var(--gold)!important;padding:12px 14px!important;margin:0!important}
 .reply{display:flex;justify-content:space-between;align-items:center;gap:var(--s3);width:100%;text-align:left;
   font-family:var(--font-ui);font-size:16px;line-height:24px;color:var(--ink);background:var(--ground-raised);
   border:1.5px solid var(--edge);border-radius:14px;padding:var(--s3) var(--s4);box-shadow:0 3px 0 0 #140F0B;cursor:pointer;
@@ -315,7 +321,6 @@ body.bloom #wash{opacity:0!important}
 body.bloom #warm{filter:saturate(1.22) contrast(1.06) brightness(1.01)}
 #warm{transition:filter 900ms}
 
-.gap{display:inline-block;font-style:normal;letter-spacing:-.06em;color:var(--ink-muted);opacity:.45;transform:translateY(-2px)}
 
 #comp{display:flex;align-items:center;gap:9px;margin:2px 0 10px}
 #compTrack{flex:1;height:3px;background:rgba(201,185,155,.16);border-radius:2px;overflow:hidden}
@@ -541,7 +546,6 @@ body.blackout #wrap,body.blackout #hud,body.blackout #roster,body.blackout #toas
       <p class="me__en ui-label" id="en"></p>
     </div>
   </section>
-  <div id="comp"><span id="compTxt">about half of it</span><span id="compTrack"><b id="compBar" style="width:20%"></b></span></div>
   <div id="corr" hidden>
     <p id="corrSaid" lang="vi"></p>
     <p id="corrWho"></p>

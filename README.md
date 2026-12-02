@@ -84,10 +84,6 @@ and `tools/figure.py` draws the people. `tools/build/` is scratch and is not com
 makes you choose what you are to the person in front of you — *con*, *cháu*, *em*, *chị* —
 and the game keeps count of how many selves one evening asks of you.
 
-**The subtitle is your attention.** The English translation arrives with words missing,
-and fills in as you follow more of a conversation. The blanks are the point: you are
-getting the shape of what your family says to you, not the whole of it.
-
 **Ăn cơm chưa?** — *Have you eaten yet?* Every relative asks it. The game counts that too.
 It is the sentence that carries what nobody in the house will say directly.
 

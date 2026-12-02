@@ -33,17 +33,8 @@ const endingsFound = () => store.get(EKEY) || {};
 
 // ---------- comprehension: the subtitle is your attention, not a product
 function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; }
-function gapped(text, comp) {
-  if (comp >= 0.95) return esc(text);
-  return text.split(/(\s+)/).map((w, i) => {
-    const bare = w.replace(/[^A-Za-zÀ-ỹ']/g, '');
-    if (bare.length < 4 || /^\s+$/.test(w)) return esc(w);
-    if (hash(text.slice(0, 12) + i + bare) < (1 - comp) * 0.62) {
-      return '<em class="gap" aria-label="a word you did not catch">' + '—'.repeat(Math.min(7, Math.max(3, Math.round(bare.length * 0.8)))) + '</em>';
-    }
-    return esc(w);
-  }).join('');
-}
+// The English is always complete: no blanks, no missing words.
+function gapped(text) { return esc(text); }
 const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const compOf = k => S.comp[k] == null ? 0.2 : S.comp[k];
 
@@ -381,10 +372,6 @@ function render() {
   $('en').innerHTML = gapped(b.en, c);
   ['vi', 'en'].forEach(x => { const e = $(x); e.classList.remove('lin'); void e.offsetWidth; e.classList.add('lin'); });
   $('step').textContent = (S.beat + 1) + ' / ' + sc.beats.length;
-  $('compBar').style.width = Math.round(c * 100) + '%';
-  $('compTxt').textContent = c >= 0.9 ? 'you are following her' : c > 0.5 ? 'most of it' : 'about half of it';
-  if (sc.name === 'Ông' || sc.name === 'Ông ngoại' || sc.name === 'Chú Hùng' || sc.name === 'Cậu Tư' || sc.name === 'Bé Cu')
-    $('compTxt').textContent = $('compTxt').textContent.replace('her', 'him');
   setWash();
   $('corr').hidden = true; $('stay').hidden = true; $('wordless').hidden = true; $('replies').hidden = false;
   const rp = $('replies'); rp.innerHTML = '';
