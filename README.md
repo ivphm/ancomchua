@@ -52,8 +52,11 @@ img/*.png         the house itself, one image per region        ← generated
 tools/            the Python that draws all of the above
 ```
 
-Nothing is fetched at runtime. The art is SVG written by code, and the house is flattened
-to a PNG only because three thousand paths is a lot to ask of a browser every frame.
+The art is SVG written by code, and the house is flattened to a PNG only because three thousand
+paths is a lot to ask of a browser every frame. Everything is local: the only external request is
+the webfonts. The room — tone, kitchen, courtyard, firecrackers, the midnight bell — is still
+synthesised from nothing in `audio.js`; the music in `audio/music.mp3` is the one recorded asset,
+and it is mixed by room, quietest while someone is speaking to you.
 
 &nbsp;
 
@@ -99,4 +102,8 @@ Written, drawn and built by Ivy. Course readings behind it: John Durham Peters o
 clock and the calendar, Walter Benjamin on mechanical reproduction, Dunne & Raby on
 speculative design, Bonnie Nardi on play as a social world.
 
-MIT licensed — the dialogue and art are mine; take the code if it is useful to you.
+Music: `audio/music.mp3`, a traditional Vietnamese recording. **Record the source and licence
+here before submitting** — the file name it arrived under is not a licence.
+
+MIT licensed — the dialogue and art are mine; take the code if it is useful to you. The MIT licence
+covers the code, not the music.

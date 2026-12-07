@@ -1,8 +1,13 @@
-// Ambient sound, synthesised in the browser: no files, nothing borrowed.
-// The front-room TV is a variety show heard through a wall: a sung pentatonic line, a pad under it,
-// applause, an MC who is never intelligible. Intent flattens the sound the way it flattens the colour.
+// Ambient sound. The room itself - tone, kitchen, courtyard, firecrackers, the midnight bell - is
+// still synthesised in the browser from nothing. The music is the one borrowed thing: a recorded
+// traditional Vietnamese track in audio/music.mp3, playing in the house the way a Tet programme
+// would, louder in the front room and pulled back while someone is speaking to you.
+// The synthesiser that used to play that programme (sing/bau/tranh/voice/applause/mc below) is kept
+// but no longer started; delete it if the recording is staying.
 const AMB = (() => {
   let ctx = null, master, flat, analyser, on = true, started = false;
+  let MUS = null, musVol = 0, musWant = 0;        // the recorded track, mixed outside WebAudio
+                                                  // so it also works from file://
   const L = {};            // layer gains
   const TV = { x: 382, y: 196 }, KIT = { x: 800, y: 110 };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -46,8 +51,15 @@ const AMB = (() => {
     // courtyard
     L.yard = gain(0); L.yardLP = biq('lowpass', 600); L.yardLP.connect(L.yard); L.yard.connect(flat);
     L.wind = gain(0.018); chain(noise('white'), [biq('bandpass', 420, 0.6)], L.wind); L.wind.connect(flat);
+    // the recording stands in for the programme the synthesiser used to play
+    try {
+      MUS = new Audio('audio/music.mp3');
+      MUS.loop = true; MUS.preload = 'auto'; MUS.volume = 0; MUS.muted = !on;
+      const go = () => MUS && MUS.play().catch(() => {});
+      go(); MUS.addEventListener('canplay', go, { once: true });
+    } catch (e) { MUS = null; }
     started = true;
-    sing(); applause(); mc(); clink(); crackers();
+    clink(); crackers();
   }
 
   // ---- the show: a Tết programme two rooms away.
@@ -235,7 +247,18 @@ const AMB = (() => {
     o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(300, t + 0.05);
     const g = gain(0.05); g.gain.exponentialRampToValueAtTime(0.0004, t + 0.07); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.1);
   }
+  function duckMusic(to, ms) {
+    if (!MUS) return;
+    const from = MUS.volume, t0 = performance.now();
+    const step = () => {
+      const k = Math.min(1, (performance.now() - t0) / ms);
+      MUS.volume = Math.max(0, Math.min(1, from + (to - from) * k));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   function midnight() {
+    duckMusic(0.22, 1400);
     if (!ctx || !on) return;
     for (let i = 0; i < 40; i++) setTimeout(() => ctx && pop(master, rnd(0.1, 0.3)), i * rnd(70, 190));
     setTimeout(bell, 600); setTimeout(bell, 2200);
@@ -248,7 +271,11 @@ const AMB = (() => {
       if (ctx.state === 'suspended') ctx.resume();
     } catch (e) { ctx = null; }
   }
-  function setOn(v) { on = v; if (ctx && master) master.gain.setTargetAtTime(v ? 0.9 : 0, ctx.currentTime, 0.12); }
+  function setOn(v) {
+    on = v;
+    if (ctx && master) master.gain.setTargetAtTime(v ? 0.9 : 0, ctx.currentTime, 0.12);
+    if (MUS) { MUS.muted = !v; if (v) MUS.play().catch(() => {}); }
+  }
   function update(x, y, room, sub, talking) {
     if (!ctx || !started) return;
     const t = ctx.currentTime, k = 0.25;
@@ -258,6 +285,9 @@ const AMB = (() => {
     const dK = Math.hypot(x - KIT.x, y - KIT.y), inB = room === 'Bếp';
     L.kit.gain.setTargetAtTime(Math.pow(clamp(1 - dK / 620, 0, 1), 1.4) * 1.6, t, k);
     L.kitLP.frequency.setTargetAtTime(inB ? 9000 : 800, t, k);
+    // the music is loudest in the front room and steps back while someone is talking to you
+    musWant = (talking ? 0.16 : (room === 'Phòng khách' ? 0.52 : (room === 'Bếp' || room === 'Buồng' ? 0.3 : 0.38)));
+    if (MUS) { musVol += (musWant - musVol) * 0.22; MUS.volume = Math.max(0, Math.min(1, musVol)); }
     const inYard = y > 470 || room === 'Hiên';
     L.yard.gain.setTargetAtTime(inYard ? 1.4 : 0.35, t, k);
     L.yardLP.frequency.setTargetAtTime(inYard ? 2600 : 520, t, k);
